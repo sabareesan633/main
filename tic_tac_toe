@@ -1,1 +1,256 @@
-game 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Cartoon Pro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:'Comic Sans MS',Arial,sans-serif;text-align:center;color:white;min-height:100vh;overflow-x:hidden;
+background:linear-gradient(45deg,#ff0055,#ff8a00,#ffee00,#00e676,#00b0ff,#7c4dff,#ff0055);background-size:400% 400%;animation:bg 10s ease infinite}
+@keyframes bg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.bubble{position:fixed;bottom:-60px;border-radius:50%;background:rgba(255,255,255,.35);animation:rise linear infinite;z-index:0}
+@keyframes rise{to{transform:translateY(-115vh)}}
+.panel{position:relative;z-index:2;max-width:600px;margin:auto;background:rgba(0,0,0,.58);backdrop-filter:blur(12px);padding:20px;border-radius:28px;border:3px solid #fff;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+h1{font-size:34px;margin:4px 0;text-shadow:3px 3px 0 #ff4081,6px 6px 0 #00b0ff;animation:bounce 1.6s ease infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+select,button{padding:11px 13px;margin:5px;border:3px solid #fff;border-radius:16px;font-size:15px;font-weight:bold;cursor:pointer}
+button{background:linear-gradient(45deg,#00e676,#00b0ff);color:white;box-shadow:0 6px 0 #00695c}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #00695c}
+.btn2{background:linear-gradient(45deg,#ff4081,#ff9100);box-shadow:0 6px 0 #ad1457}
+.btn3{background:linear-gradient(45deg,#ffee00,#ff9100);color:#222;box-shadow:0 6px 0 #e65100}
+.profile{display:flex;gap:10px;margin:14px 0}
+.profile div{flex:1;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);border-radius:18px;padding:10px;font-weight:bold}
+.xpwrap{background:rgba(255,255,255,.25);border-radius:20px;height:24px;overflow:hidden;border:2px solid #fff;margin:8px 0}
+#xpbar{height:100%;width:0%;background:linear-gradient(90deg,#00e676,#ffee00,#ff9100);transition:.5s}
+.score{display:flex;gap:10px;margin:14px 0}
+.score div{flex:1;padding:12px;border-radius:18px;font-size:18px;font-weight:bold;border:3px solid #fff}
+.sx{background:linear-gradient(45deg,#00b0ff,#00e5ff)} .sd{background:linear-gradient(45deg,#ffee00,#ff9100);color:#222} .so{background:linear-gradient(45deg,#ff4081,#ff0055)}
+#status{font-size:26px;font-weight:bold;min-height:36px;text-shadow:2px 2px 0 #000}
+.board{display:grid;grid-template-columns:repeat(3,102px);gap:11px;justify-content:center;margin:20px auto}
+.cell{width:102px;height:102px;border-radius:24px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:bold;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.35);transition:.18s;user-select:none;border:4px solid #222}
+.cell:hover{transform:translateY(-5px) rotate(-1deg) scale(1.04)}
+.cell.X{color:#0091ea;text-shadow:0 0 18px #00e5ff;animation:pop .3s ease}
+.cell.O{color:#f50057;text-shadow:0 0 18px #ff4081;animation:pop .3s ease}
+.cell.win{background:linear-gradient(45deg,#00e676,#ffee00)!important;color:white;animation:win .5s ease infinite alternate}
+@keyframes pop{0%{transform:scale(.3) rotate(-15deg)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes win{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.1) rotate(2deg)}}
+#winnerBox{display:none;background:linear-gradient(45deg,#ffee00,#ff9100,#ff4081);padding:16px;border-radius:20px;font-size:23px;font-weight:bold;margin:12px 0;border:3px solid #fff;animation:pop .4s ease}
+.confetti{position:fixed;top:-10px;width:11px;height:17px;z-index:99;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.coinpop{position:fixed;left:50%;top:42%;transform:translateX(-50%);font-size:34px;font-weight:bold;z-index:100;text-shadow:2px 2px 0 #000;animation:coinup 1.4s ease forwards}
+@keyframes coinup{to{transform:translate(-50%,-90px) scale(1.3);opacity:0}}
+@media(max-width:430px){.board{grid-template-columns:repeat(3,88px)}.cell{width:88px;height:88px;font-size:46px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="panel">
+<h1>🌈 TIC TAC TOE 🎮</h1>
+<p>Cartoon Pro + Coin Reward</p>
+
+<div class="profile">
+  <div>🪙 Coins<br><span id="coins">0</span></div>
+  <div>⭐ Level <span id="levelNo">1</span><br><span id="levelName">Beginner</span></div>
+  <div>🔥 Streak<br><span id="streak">0</span></div>
+</div>
+<div style="text-align:left;font-weight:bold">XP Progress</div>
+<div class="xpwrap"><div id="xpbar"></div></div>
+<div id="xpText">0 / 100 XP</div>
+
+<div>
+  <select id="mode"><option value="ai">🤖 Vs AI</option><option value="2p">👥 2 Players</option></select>
+  <select id="difficulty"><option value="easy">😊 Easy +30🪙</option><option value="medium">😎 Medium +50🪙</option><option value="hard" selected>🔥 Hard +100🪙</option></select>
+</div>
+<div>
+  <select id="symbols" onchange="restart()">
+    <option value="XO">❌ X vs O ⭕</option><option value="fire">🔥 vs ❄️</option>
+    <option value="animal">🐱 vs 🐶</option><option value="star">⭐ vs 🌙</option>
+    <option value="fruit">🍎 vs 🍇</option><option value="hero">🦸 vs 🦹</option>
+  </select>
+  <button class="btn3" onclick="dailyReward()">🎁 Free Reward</button>
+</div>
+<div>
+  <button onclick="restart()">▶ New Game</button>
+  <button class="btn2" onclick="undo()">↩ Undo -5🪙</button>
+  <button class="btn2" onclick="resetAll()">🏆 Reset All</button>
+</div>
+
+<div class="score">
+  <div class="sx"><span id="labelX">X</span><br><span id="scoreX">0</span></div>
+  <div class="sd">DRAW<br><span id="scoreD">0</span></div>
+  <div class="so"><span id="labelO">O</span><br><span id="scoreO">0</span></div>
+</div>
+
+<div id="winnerBox"></div>
+<div id="status">X Turn</div>
+<div class="board" id="board"></div>
+<p>Win = Coins + XP | Streak Win = Bonus Coins 🔥</p>
+</div>
+
+<script>
+let board=Array(9).fill(''), current='X', active=true, history=[];
+let score=JSON.parse(localStorage.getItem('tttScore2')||'{"X":0,"O":0,"D":0}');
+let profile=JSON.parse(localStorage.getItem('tttProfile')||'{"coins":100,"xp":0,"level":1,"streak":0}');
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const levelNames=['Beginner','Starter','Player','Fighter','Warrior','Expert','Master','Champion','Grand Master','Legend 👑'];
+const $=id=>document.getElementById(id);
+
+// floating bubbles
+for(let i=0;i<22;i++){
+  const b=document.createElement('div'); b.className='bubble';
+  const s=18+Math.random()*55; b.style.width=s+'px'; b.style.height=s+'px';
+  b.style.left=Math.random()*100+'vw'; b.style.animationDuration=(7+Math.random()*8)+'s';
+  b.style.animationDelay=Math.random()*6+'s'; document.body.appendChild(b);
+}
+
+function save(){localStorage.setItem('tttScore2',JSON.stringify(score));localStorage.setItem('tttProfile',JSON.stringify(profile));}
+function symbols(){return {XO:['X','O'],fire:['🔥','❄️'],animal:['🐱','🐶'],star:['⭐','🌙'],fruit:['🍎','🍇'],hero:['🦸','🦹']}[$('symbols').value];}
+function sym(p){return p==='X'?symbols()[0]:symbols()[1];}
+
+function updateProfile(){
+  $('coins').innerText=profile.coins;
+  $('levelNo').innerText=profile.level;
+  $('levelName').innerText=levelNames[Math.min(profile.level-1,9)];
+  $('streak').innerText=profile.streak;
+  const need=profile.level*100;
+  $('xpbar').style.width=Math.min(profile.xp/need*100,100)+'%';
+  $('xpText').innerText=profile.xp+' / '+need+' XP';
+  $('scoreX').innerText=score.X; $('scoreO').innerText=score.O; $('scoreD').innerText=score.D;
+  save();
+}
+
+function addReward(coins,xp,text){
+  profile.coins+=coins; profile.xp+=xp;
+  let need=profile.level*100;
+  let leveled=false;
+  while(profile.xp>=need && profile.level<10){
+    profile.xp-=need; profile.level++; profile.coins+=100; leveled=true; need=profile.level*100;
+  }
+  showPop(text+(leveled?' 🎉 LEVEL UP +100🪙':''));
+  updateProfile();
+}
+function showPop(text){
+  const d=document.createElement('div'); d.className='coinpop'; d.innerText=text;
+  document.body.appendChild(d); setTimeout(()=>d.remove(),1450);
+}
+function dailyReward(){
+  const coin=[20,30,50,50,100,200][Math.floor(Math.random()*6)];
+  addReward(coin,10,'🎁 +'+coin+' 🪙');
+  confetti(45); sound(950);
+}
+
+function draw(winLine=[]){
+  $('labelX').innerText=sym('X'); $('labelO').innerText=sym('O');
+  const el=$('board'); el.innerHTML='';
+  board.forEach((v,i)=>{
+    const d=document.createElement('div');
+    d.className='cell '+v+(winLine.includes(i)?' win':'');
+    d.innerText=v?sym(v):'';
+    d.onclick=()=>move(i);
+    el.appendChild(d);
+  });
+}
+function move(i){
+  if(!active||board[i]!=='')return;
+  if($('mode').value==='ai'&&current==='O')return;
+  place(i);
+}
+function place(i){
+  board[i]=current; history.push(i); sound(current==='X'?620:430);
+  const win=getWinner(board);
+  if(win)return finish(win.player,win.line);
+  if(!board.includes(''))return finish('D',[]);
+  current=current==='X'?'O':'X';
+  $('status').innerText=sym(current)+' Turn'; draw();
+  if($('mode').value==='ai'&&current==='O')setTimeout(aiMove,550);
+}
+function aiMove(){
+  if(!active)return;
+  const empty=board.map((v,i)=>v===''?i:null).filter(v=>v!==null);
+  const level=$('difficulty').value; let m;
+  if(level==='easy')m=empty[Math.floor(Math.random()*empty.length)];
+  else if(level==='medium'&&Math.random()<0.45)m=empty[Math.floor(Math.random()*empty.length)];
+  else m=bestMove();
+  place(m);
+}
+function bestMove(){
+  let best=-Infinity,m;
+  for(let i=0;i<9;i++)if(board[i]===''){board[i]='O';let v=minimax(board,0,false);board[i]='';if(v>best){best=v;m=i;}}
+  return m;
+}
+function minimax(b,d,isMax){
+  const w=getWinner(b);
+  if(w)return w.player==='O'?10-d:d-10;
+  if(!b.includes(''))return 0;
+  if(isMax){let best=-Infinity;for(let i=0;i<9;i++)if(b[i]===''){b[i]='O';best=Math.max(best,minimax(b,d+1,false));b[i]='';}return best;}
+  let best=Infinity;for(let i=0;i<9;i++)if(b[i]===''){b[i]='X';best=Math.min(best,minimax(b,d+1,true));b[i]='';}return best;
+}
+function getWinner(b){
+  for(let line of wins)if(b[line[0]]&&b[line[0]]===b[line[1]]&&b[line[0]]===b[line[2]])return{player:b[line[0]],line};
+  return null;
+}
+function finish(result,line){
+  active=false; score[result]++; draw(line);
+  $('winnerBox').style.display='block';
+
+  if(result==='D'){
+    profile.streak=0;
+    $('status').innerText='🤝 Draw Game';
+    $('winnerBox').innerText='🤝 Draw! +10 🪙 +15 XP';
+    addReward(10,15,'+10 🪙');
+  }else if(result==='X'){
+    profile.streak++;
+    const base=$('difficulty').value==='hard'?100:$('difficulty').value==='medium'?50:30;
+    const bonus=(profile.streak-1)*20;
+    $('status').innerText='👑 '+sym(result)+' Wins!';
+    $('winnerBox').innerText='🏆 Winner! +'+(base+bonus)+' 🪙  🔥 Streak '+profile.streak;
+    addReward(base+bonus,40,'+'+(base+bonus)+' 🪙');
+    confetti(150); sound(880); setTimeout(()=>sound(1150),180);
+  }else{
+    profile.streak=0;
+    $('status').innerText='🤖 '+sym(result)+' Wins!';
+    $('winnerBox').innerText='😅 AI Wins! +5 XP, Try Again';
+    addReward(0,5,'+5 XP');
+  }
+  updateProfile();
+}
+function confetti(n){
+  const colors=['#ff0055','#ffea00','#00e676','#00b0ff','#7c4dff','#ff9100'];
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay=Math.random()*0.7+'s';
+    c.style.borderRadius=Math.random()>0.5?'50%':'2px';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),3600);
+  }
+}
+function sound(f){
+  try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=f;o.connect(g);g.connect(ctx.destination);
+  g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.2);
+  o.start();o.stop(ctx.currentTime+.2);}catch(e){}
+}
+function restart(){
+  board=Array(9).fill('');history=[];current='X';active=true;
+  $('winnerBox').style.display='none';
+  $('status').innerText=sym('X')+' Turn';draw();updateProfile();
+}
+function undo(){
+  if(!history.length)return;
+  if(profile.coins<5){showPop('🪙 Coin Illa!');return;}
+  profile.coins-=5;
+  let steps=$('mode').value==='ai'&&history.length>=2?2:1;
+  for(let i=0;i<steps;i++)board[history.pop()]='';
+  active=true;current='X';$('winnerBox').style.display='none';
+  $('status').innerText=sym(current)+' Turn';draw();updateProfile();
+}
+function resetAll(){
+  score={X:0,O:0,D:0};profile={coins:100,xp:0,level:1,streak:0};
+  restart();
+}
+$('mode').onchange=restart;$('difficulty').onchange=restart;
+restart();
+</script>
+</body>
+</html>
